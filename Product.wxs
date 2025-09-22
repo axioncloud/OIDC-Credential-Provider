@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="OIDC Credential Provider" 
+           Language="1033" 
+           Version="1.0.0" 
+           Manufacturer="AXIONCLOUD" 
+           UpgradeCode="12345678-1234-1234-1234-123456789012">
+    
+    <SummaryInformation Description="OIDC Credential Provider for Windows Login"
+                        Comments="Enterprise-grade OIDC authentication for Windows credential provider"
+                        Manufacturer="AXIONCLOUD" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Custom properties -->
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/your-org/oidc-credential-provider" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/your-org/oidc-credential-provider" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- Feature definitions -->
+    <Feature Id="ProductFeature" Title="OIDC Credential Provider" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentGroupRef Id="ConfigurationComponents" />
+      <ComponentGroupRef Id="ScriptComponents" />
+      <ComponentGroupRef Id="TestAppComponents" />
+      <ComponentRef Id="ApplicationShortcut" />
+    </Feature>
+
+    <!-- Directory structure using StandardDirectory -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="OIDC Credential Provider">
+        <Directory Id="BinFolder" Name="bin" />
+        <Directory Id="ConfigFolder" Name="config" />
+        <Directory Id="ScriptsFolder" Name="scripts" />
+        <Directory Id="TestAppFolder" Name="testapp" />
+      </Directory>
+    </StandardDirectory>
+    
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="OIDC Credential Provider" />
+    </StandardDirectory>
+
+    <!-- Component Groups -->
+    <ComponentGroup Id="ProductComponents" Directory="BinFolder">
+      <Component Id="MainExecutable" Guid="87654321-4321-4321-4321-210987654321">
+        <File Id="OIDCCredentialProviderDLL" 
+              Name="OIDCCredentialProvider.dll" 
+              Source="$(SourceDir)\x64\$(Configuration)\OIDC Credential Provider\OIDCCredentialProvider.dll" 
+              KeyPath="yes" />
+        
+        <File Id="OIDCCredentialProviderPDB" 
+              Name="OIDCCredentialProvider.pdb" 
+              Source="$(SourceDir)\x64\$(Configuration)\OIDC Credential Provider\OIDCCredentialProvider.pdb" />
+      </Component>
+
+      <Component Id="ResourceFiles" Guid="76543210-3210-3210-3210-109876543210">
+        <File Id="AppIcon" 
+              Name="oidc_provider.ico" 
+              Source="$(SourceDir)\resources\oidc_provider.ico" 
+              KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="ConfigurationComponents" Directory="ConfigFolder">
+      <Component Id="ConfigFile" Guid="54321098-1098-1098-1098-087654321098">
+        <File Id="SettingsJson" 
+              Name="settings.json" 
+              Source="$(SourceDir)\resources\settings.json" 
+              KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="ScriptComponents" Directory="ScriptsFolder">
+      <Component Id="RegisterScript" Guid="43210987-0987-0987-0987-076543210987">
+        <File Id="RegisterPS1" 
+              Name="Register-OIDC.ps1" 
+              Source="$(SourceDir)\scripts\Register-OIDC.ps1" 
+              KeyPath="yes" />
+      </Component>
+      
+      <Component Id="UnregisterScript" Guid="32109876-9876-9876-9876-065432109876">
+        <File Id="UnregisterPS1" 
+              Name="Unregister-OIDC.ps1" 
+              Source="$(SourceDir)\scripts\Unregister-OIDC.ps1" 
+              KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="TestAppComponents" Directory="TestAppFolder">
+      <Component Id="TestApplication" Guid="21098765-8765-8765-8765-054321098765">
+        <File Id="TestAppExe" 
+              Name="OIDCCredentialProviderTestApp.exe" 
+              Source="$(SourceDir)\x64\$(Configuration)\OIDC Credential Provider - Test App\OIDCCredentialProviderTestApp.exe" 
+              KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Start Menu shortcuts -->
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="ApplicationShortcut" Guid="10987654-7654-7654-7654-043210987654">
+        <Shortcut Id="TestAppShortcut"
+                  Name="OIDC Test Application"
+                  Description="Test OIDC authentication flow"
+                  Target="[TestAppFolder]OIDCCredentialProviderTestApp.exe"
+                  WorkingDirectory="TestAppFolder" />
+        
+        <Shortcut Id="ConfigShortcut"
+                  Name="OIDC Configuration"
+                  Description="Open OIDC configuration folder"
+                  Target="[ConfigFolder]"
+                  WorkingDirectory="ConfigFolder" />
+        
+        <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\AXIONCLOUD\OIDC Credential Provider" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- Custom Actions for Registration -->
+    <CustomAction Id="RegisterCredentialProvider" 
+                  Directory="ScriptsFolder" 
+                  ExeCommand="powershell.exe -ExecutionPolicy Bypass -File &quot;[ScriptsFolder]Register-OIDC.ps1&quot;" 
+                  Execute="deferred" 
+                  Impersonate="no" 
+                  Return="check" />
+    
+    <CustomAction Id="UnregisterCredentialProvider" 
+                  Directory="ScriptsFolder" 
+                  ExeCommand="powershell.exe -ExecutionPolicy Bypass -File &quot;[ScriptsFolder]Unregister-OIDC.ps1&quot;" 
+                  Execute="deferred" 
+                  Impersonate="no" 
+                  Return="ignore" />
+
+    <!-- Install sequence -->
+    <InstallExecuteSequence>
+      <Custom Action="RegisterCredentialProvider" After="InstallFiles" Condition="NOT Installed" />
+      <Custom Action="UnregisterCredentialProvider" After="InstallInitialize" Condition="Installed" />
+    </InstallExecuteSequence>
+
+  </Package>
+</Wix>

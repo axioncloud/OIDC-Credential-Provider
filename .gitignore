@@ -1,0 +1,83 @@
+# Build artifacts
+/x64/
+*.obj
+*.pdb
+*.lib
+*.exp
+*.dll
+*.exe
+*.idb
+*.pch
+*.tlog
+*.lastbuildstate
+*.msi
+*.wixpdb
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.vcxproj.filters
+*.vcxproj.user
+
+# Temporary directories
+**/OIDCCred.*/
+**/*.B5FD6F1D/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*~
+
+# Package files
+*.nupkg
+*.snupkg
+
+# OS generated files
+Thumbs.db
+.DS_Store
+
+# .NET
+bin/
+obj/
+
+# Backup files
+*.backup
+
+# IDE
+.vscode/
+*.swp
+*.swo
+
+# Old build directory (deprecated)
+/build/
+
+# Old installer directory (integrated)
+installer/
+
+# Visual Studio files
+*.user
+*.sdf
+*.opensdf
+*.vcxproj.filters
+.vs/
+
+# VS Code
+.vscode/settings.json
+.vscode/launch.json
+.vscode/tasks.json
+
+# WebView2 SDK (large files)
+WebView2SDK/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+audit_*.log

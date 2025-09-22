@@ -1,0 +1,130 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "description": "OIDC Credential Provider Configuration",
+    "lastModified": "2025-09-21",
+    "configVersion": 1
+  },
+  "oidc": {
+    "clientId": "",
+    "clientSecret": "",
+    "authority": "https://login.microsoftonline.com/common",
+    "redirectUri": "http://localhost:8080/callback",
+    "scopes": [
+      "openid",
+      "profile",
+      "email"
+    ],
+    "tenantId": "common",
+    "responseType": "code",
+    "responseMode": "query",
+    "codeChallengeMethod": "S256",
+    "timeout": 30000,
+    "retryAttempts": 3,
+    "retryDelay": 1000
+  },
+  "authentication": {
+    "allowedUsers": [],
+    "requiredClaims": {
+      "email_verified": true
+    },
+    "tokenValidation": {
+      "validateIssuer": true,
+      "validateAudience": true,
+      "validateLifetime": true,
+      "validateIssuerSigningKey": true,
+      "clockSkew": 300
+    },
+    "sessionTimeout": 3600,
+    "autoLogout": false,
+    "rememberMe": false
+  },
+  "ui": {
+    "providerName": "Enterprise OIDC Authentication",
+    "description": "Sign in with your enterprise account",
+    "logoPath": "",
+    "showUsernameField": true,
+    "showPasswordField": false,
+    "customCss": "",
+    "language": "en-US",
+    "theme": "default"
+  },
+  "security": {
+    "encryptTokens": true,
+    "secureStorage": true,
+    "clearTokensOnLogout": true,
+    "preventTokenCaching": false,
+    "requireHttps": true,
+    "allowedOrigins": [
+      "http://localhost:8080"
+    ],
+    "csrfProtection": true
+  },
+  "logging": {
+    "level": "INFO",
+    "enableDebugLogging": false,
+    "logToFile": true,
+    "logFilePath": "%TEMP%\\OIDCCredentialProvider.log",
+    "maxLogSize": 10485760,
+    "maxLogFiles": 5,
+    "logSensitiveData": false,
+    "eventLogSource": "OIDCCredentialProvider"
+  },
+  "registry": {
+    "providerGuid": "{B5FD6F1D-129E-4BFF-9340-03606312F52B}",
+    "registryPath": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\Credential Providers\\{B5FD6F1D-129E-4BFF-9340-03606312F52B}",
+    "configPath": "HKEY_LOCAL_MACHINE\\SOFTWARE\\OIDCCredentialProvider",
+    "userConfigPath": "HKEY_CURRENT_USER\\SOFTWARE\\OIDCCredentialProvider",
+    "autoRegister": true,
+    "defaultEnabled": true
+  },
+  "networking": {
+    "userAgent": "OIDCCredentialProvider/1.0",
+    "connectTimeout": 10000,
+    "readTimeout": 30000,
+    "maxRedirects": 5,
+    "enableSslVerification": true,
+    "proxySettings": {
+      "useSystemProxy": true,
+      "proxyServer": "",
+      "proxyPort": 0,
+      "proxyUsername": "",
+      "proxyPassword": "",
+      "bypassProxyForLocal": true
+    }
+  },
+  "compliance": {
+    "enableCompliance": false,
+    "complianceLevel": "NIST_800_171",
+    "requireMfa": false,
+    "allowedCountries": [],
+    "blockedCountries": [],
+    "requireDeviceCompliance": false,
+    "auditMode": false,
+    "reportingEndpoint": ""
+  },
+  "webview": {
+    "width": 800,
+    "height": 600,
+    "resizable": true,
+    "showToolbar": false,
+    "allowExternalNavigation": false,
+    "userDataFolder": "%TEMP%\\OIDCCredentialProvider\\WebView2",
+    "clearDataOnExit": true,
+    "enableDevTools": false
+  },
+  "advanced": {
+    "enableTelemetry": false,
+    "telemetryEndpoint": "",
+    "customHeaders": {},
+    "featureFlags": {
+      "enableExperimentalFeatures": false,
+      "enableBetaFeatures": false
+    },
+    "performance": {
+      "enableCaching": true,
+      "cacheTimeout": 300,
+      "maxCacheSize": 1048576
+    }
+  }
+}

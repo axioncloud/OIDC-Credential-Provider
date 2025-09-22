@@ -1,0 +1,431 @@
+name: Build and Release OIDC Credential Provider
+
+on:
+  push:
+    branches: [ main, develop ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Create GitHub Release'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  BUILD_TYPE: Release
+  PLATFORM: x64
+
+jobs:
+  build:
+    runs-on: windows-2022
+    
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      artifact-name: ${{ steps.version.outputs.artifact-name }}
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+      
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v1.3
+      
+    - name: Setup NuGet
+      uses: NuGet/setup-nuget@v1
+      
+    - name: Setup .NET SDK
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+        
+    - name: Setup WiX .NET Tool
+      run: |
+        Write-Host "Installing WiX .NET tool..." -ForegroundColor Green
+        
+        # Install WiX as a .NET global tool
+        dotnet tool install --global wix --version 5.0.0
+        
+        # Verify installation
+        $wixVersion = dotnet wix --version
+        if ($LASTEXITCODE -eq 0) {
+          Write-Host "✓ WiX .NET tool installed successfully: $wixVersion" -ForegroundColor Green
+        } else {
+          Write-Host "❌ WiX .NET tool installation failed" -ForegroundColor Red
+          exit 1
+        }
+      shell: powershell
+      
+    - name: Calculate Version
+      id: version
+      run: |
+        # Determine version from git tag or use date-based version
+        if ($env:GITHUB_REF -match "refs/tags/v(.+)") {
+          $version = $matches[1]
+          Write-Host "Using tag version: $version"
+        } else {
+          $date = Get-Date -Format "yyyy.MM.dd"
+          $shortSha = $env:GITHUB_SHA.Substring(0, 7)
+          $version = "$date.$env:GITHUB_RUN_NUMBER"
+          Write-Host "Using generated version: $version"
+        }
+        
+        $artifactName = "OIDC-Credential-Provider-$version"
+        
+        echo "version=$version" >> $env:GITHUB_OUTPUT
+        echo "artifact-name=$artifactName" >> $env:GITHUB_OUTPUT
+        
+        Write-Host "Version: $version"
+        Write-Host "Artifact Name: $artifactName"
+      shell: powershell
+      
+    - name: Setup WebView2 SDK
+      run: |
+        Write-Host "Setting up WebView2 SDK..." -ForegroundColor Cyan
+        if (-not (Test-Path "WebView2SDK\build\native\include\WebView2.h")) {
+          # Enable TLS 1.2
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+          
+          # Create SDK directory
+          if (-not (Test-Path "WebView2SDK")) {
+            New-Item -ItemType Directory -Path "WebView2SDK" -Force | Out-Null
+          }
+          
+          # Download WebView2 SDK
+          $sdkUrl = "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.2151.40"
+          
+          Push-Location "WebView2SDK"
+          try {
+            Invoke-WebRequest -Uri $sdkUrl -OutFile "webview2.nupkg" -UseBasicParsing
+            Copy-Item "webview2.nupkg" "webview2.zip"
+            
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            [System.IO.Compression.ZipFile]::ExtractToDirectory("webview2.zip", ".")
+            
+            Remove-Item "webview2.nupkg", "webview2.zip" -ErrorAction SilentlyContinue
+            
+            if (Test-Path "build\native\include\WebView2.h") {
+              Write-Host "✓ WebView2 SDK setup completed" -ForegroundColor Green
+            } else {
+              throw "WebView2 SDK setup failed"
+            }
+          }
+          finally {
+            Pop-Location
+          }
+        } else {
+          Write-Host "✓ WebView2 SDK already present" -ForegroundColor Green
+        }
+      shell: powershell
+      
+    - name: Update version in source files
+      run: |
+        # Update version in Product.wxs
+        $productWxs = "installer\Product.wxs"
+        if (Test-Path $productWxs) {
+          $content = Get-Content $productWxs -Raw
+          $content = $content -replace 'Version="1\.0\.0"', "Version=`"${{ steps.version.outputs.version }}`""
+          Set-Content $productWxs $content -Encoding UTF8
+          Write-Host "✓ Updated version in Product.wxs"
+        }
+        
+        # Update version in settings.json
+        $settingsJson = "resources\settings.json"
+        if (Test-Path $settingsJson) {
+          $settings = Get-Content $settingsJson -Raw | ConvertFrom-Json
+          $settings.metadata.version = "${{ steps.version.outputs.version }}"
+          $settings.metadata.lastModified = (Get-Date -Format "yyyy-MM-dd")
+          $settings | ConvertTo-Json -Depth 10 | Set-Content $settingsJson -Encoding UTF8
+          Write-Host "✓ Updated version in settings.json"
+        }
+      shell: powershell
+      
+    - name: Build OIDC Credential Provider
+      run: |
+        Write-Host "Building OIDC Credential Provider..." -ForegroundColor Cyan
+        msbuild OIDCCredentialProvider.vcxproj /p:Configuration=${{ env.BUILD_TYPE }} /p:Platform=${{ env.PLATFORM }} /v:minimal /nologo
+        
+        if ($LASTEXITCODE -ne 0) {
+          throw "Build failed with exit code $LASTEXITCODE"
+        }
+        
+        Write-Host "✓ OIDC Credential Provider built successfully" -ForegroundColor Green
+      shell: powershell
+      
+    - name: Build Test Application
+      run: |
+        Write-Host "Building Test Application..." -ForegroundColor Cyan
+        msbuild OIDCCredentialProviderTestApp.vcxproj /p:Configuration=${{ env.BUILD_TYPE }} /p:Platform=${{ env.PLATFORM }} /v:minimal /nologo
+        
+        if ($LASTEXITCODE -ne 0) {
+          throw "Test App build failed with exit code $LASTEXITCODE"
+        }
+        
+        Write-Host "✓ Test Application built successfully" -ForegroundColor Green
+      shell: powershell
+      
+    - name: Prepare build output
+      run: |
+        Write-Host "Preparing build output..." -ForegroundColor Cyan
+        
+        # Create build directory if it doesn't exist
+        if (-not (Test-Path "build")) {
+          New-Item -ItemType Directory -Path "build" -Force | Out-Null
+        }
+        
+        # Copy DLL and PDB files
+        $credProviderDir = "x64\${{ env.BUILD_TYPE }}\OIDC Credential Provider"
+        if (Test-Path "$credProviderDir\OIDCCredentialProvider.dll") {
+          Copy-Item "$credProviderDir\OIDCCredentialProvider.dll" "build\" -Force
+          Write-Host "✓ Copied OIDCCredentialProvider.dll"
+        }
+        if (Test-Path "$credProviderDir\OIDCCredentialProvider.pdb") {
+          Copy-Item "$credProviderDir\OIDCCredentialProvider.pdb" "build\" -Force
+          Write-Host "✓ Copied OIDCCredentialProvider.pdb"
+        }
+        
+        # Copy registration scripts
+        if (Test-Path "scripts\Register-OIDC.ps1") {
+          Copy-Item "scripts\Register-OIDC.ps1" "build\" -Force
+          Write-Host "✓ Copied Register-OIDC.ps1"
+        }
+        if (Test-Path "scripts\Unregister-OIDC.ps1") {
+          Copy-Item "scripts\Unregister-OIDC.ps1" "build\" -Force
+          Write-Host "✓ Copied Unregister-OIDC.ps1"
+        }
+        
+        Write-Host "✓ Build output prepared" -ForegroundColor Green
+      shell: powershell
+      
+    - name: Build WiX Installer
+      run: |
+        Write-Host "Building WiX Installer..." -ForegroundColor Cyan
+        
+        # Change to installer directory and build with dotnet
+        Set-Location installer
+        
+        try {
+          # Use dotnet build as per WiX documentation
+          Write-Host "Running dotnet build..."
+          dotnet build --configuration ${{ env.BUILD_TYPE }} --verbosity minimal
+          
+          if ($LASTEXITCODE -ne 0) {
+            throw "dotnet build failed with exit code $LASTEXITCODE"
+          }
+          
+          # Verify installer was created
+          $msiPattern = "bin\${{ env.BUILD_TYPE }}\*.msi"
+          $msiFiles = Get-ChildItem -Path $msiPattern -ErrorAction SilentlyContinue
+          
+          if ($msiFiles) {
+            foreach ($msi in $msiFiles) {
+              $fileSizeMB = [math]::Round($msi.Length / 1MB, 2)
+              Write-Host "✓ Installer created successfully: $($msi.FullName) ($fileSizeMB MB)" -ForegroundColor Green
+            }
+          } else {
+            throw "No MSI files found matching pattern: $msiPattern"
+          }
+        }
+        finally {
+          Set-Location ..
+        }
+      shell: powershell
+      
+    - name: Sign installer (if certificate available)
+      run: |
+        # This step would sign the installer if a code signing certificate is available
+        # For now, we'll skip signing but leave the placeholder
+        Write-Host "Code signing step (placeholder - implement if certificate available)" -ForegroundColor Yellow
+      shell: powershell
+      
+    - name: Upload Build Artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ steps.version.outputs.artifact-name }}
+        path: |
+          installer/bin/${{ env.BUILD_TYPE }}/OIDCCredentialProvider.msi
+          build/
+          x64/${{ env.BUILD_TYPE }}/
+          resources/settings.json
+          README.md
+        retention-days: 30
+        
+    - name: Upload Installer Only
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ steps.version.outputs.artifact-name }}-installer
+        path: installer/bin/${{ env.BUILD_TYPE }}/OIDCCredentialProvider.msi
+        retention-days: 90
+
+  test-installer:
+    runs-on: windows-2022
+    needs: build
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    
+    steps:
+    - name: Download Installer
+      uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.build.outputs.artifact-name }}-installer
+        path: installer-test/
+        
+    - name: Test Installer
+      run: |
+        Write-Host "Testing installer..." -ForegroundColor Cyan
+        
+        $msiPath = Get-ChildItem "installer-test" -Filter "*.msi" | Select-Object -First 1
+        if (-not $msiPath) {
+          throw "Installer file not found"
+        }
+        
+        Write-Host "Found installer: $($msiPath.FullName)"
+        
+        # Test installer properties (without actually installing)
+        try {
+          $installer = New-Object -ComObject WindowsInstaller.Installer
+          $database = $installer.GetType().InvokeMember("OpenDatabase", "InvokeMethod", $null, $installer, @($msiPath.FullName, 0))
+          
+          Write-Host "✓ Installer file is valid MSI format" -ForegroundColor Green
+          
+          # Cleanup
+          [System.Runtime.Interopservices.Marshal]::ReleaseComObject($database) | Out-Null
+          [System.Runtime.Interopservices.Marshal]::ReleaseComObject($installer) | Out-Null
+        }
+        catch {
+          Write-Host "❌ Installer validation failed: $($_.Exception.Message)" -ForegroundColor Red
+          throw
+        }
+      shell: powershell
+
+  release:
+    runs-on: windows-2022
+    needs: [build, test-installer]
+    if: |
+      (github.ref == 'refs/heads/main' && github.event_name == 'push') ||
+      (startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.create_release == true)
+    
+    permissions:
+      contents: write
+      
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Download Build Artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.build.outputs.artifact-name }}
+        path: release-artifacts/
+        
+    - name: Prepare Release Assets
+      run: |
+        Write-Host "Preparing release assets..." -ForegroundColor Cyan
+        
+        # Create release directory
+        $releaseDir = "release-package"
+        if (-not (Test-Path $releaseDir)) {
+          New-Item -ItemType Directory -Path $releaseDir -Force | Out-Null
+        }
+        
+        # Copy installer
+        $msiFiles = Get-ChildItem "release-artifacts" -Filter "*.msi" -Recurse
+        foreach ($msi in $msiFiles) {
+          $newName = "OIDC-Credential-Provider-${{ needs.build.outputs.version }}-x64.msi"
+          Copy-Item $msi.FullName "$releaseDir\$newName" -Force
+          Write-Host "✓ Copied installer: $newName"
+        }
+        
+        # Create ZIP archive with all components
+        $zipName = "OIDC-Credential-Provider-${{ needs.build.outputs.version }}-Complete.zip"
+        Compress-Archive -Path "release-artifacts\*" -DestinationPath "$releaseDir\$zipName" -Force
+        Write-Host "✓ Created complete archive: $zipName"
+        
+        # Create checksums
+        $files = Get-ChildItem $releaseDir -File
+        $checksums = @()
+        foreach ($file in $files) {
+          $hash = Get-FileHash $file.FullName -Algorithm SHA256
+          $checksums += "$($hash.Hash.ToLower())  $($file.Name)"
+          Write-Host "✓ Generated checksum for: $($file.Name)"
+        }
+        
+        $checksums | Out-File "$releaseDir\checksums.txt" -Encoding UTF8
+        Write-Host "✓ Created checksums.txt"
+        
+        # List release contents
+        Write-Host "`nRelease Contents:" -ForegroundColor Yellow
+        Get-ChildItem $releaseDir | ForEach-Object {
+          $size = if ($_.PSIsContainer) { "DIR" } else { "{0:N2} MB" -f ($_.Length / 1MB) }
+          Write-Host "  $($_.Name) - $size"
+        }
+      shell: powershell
+      
+    - name: Generate Release Notes
+      run: |
+        Write-Host "Generating release notes..." -ForegroundColor Cyan
+        
+        $version = "${{ needs.build.outputs.version }}"
+        $date = Get-Date -Format "yyyy-MM-dd"
+        
+        # Create release notes content
+        $content = @()
+        $content += "# OIDC Credential Provider v$version"
+        $content += ""
+        $content += "Released on $date"
+        $content += ""
+        $content += "## Installation"
+        $content += ""
+        $content += "### Windows Installer (MSI)"
+        $content += "1. Download OIDC-Credential-Provider-$version-x64.msi"
+        $content += "2. Run as Administrator"
+        $content += "3. Follow installation wizard"
+        $content += ""
+        $content += "### Manual Installation"
+        $content += "1. Download and extract Complete archive"
+        $content += "2. Run Register-OIDC.ps1 as Administrator"
+        $content += ""
+        $content += "## Components"
+        $content += ""
+        $content += "- OIDC Credential Provider DLL"
+        $content += "- Test Application"
+        $content += "- Configuration Files"
+        $content += "- PowerShell Scripts"
+        $content += ""
+        $content += "## Requirements"
+        $content += ""
+        $content += "- Windows 10/11 or Server 2019/2022"
+        $content += "- Administrator privileges"
+        $content += "- .NET Framework 4.8+"
+        $content += "- WebView2 Runtime"
+        $content += ""
+        $content += "## Security"
+        $content += ""
+        $content += "This software modifies Windows authentication."
+        $content += "Test in controlled environment before production."
+        $content += ""
+        $content += "## Verification"
+        $content += ""
+        $content += "Verify downloads using SHA256 checksums in checksums.txt"
+        
+        $content | Out-File "release-notes.md" -Encoding UTF8
+        Write-Host "✓ Release notes generated"
+      shell: powershell
+      
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', needs.build.outputs.version) }}
+        name: OIDC Credential Provider v${{ needs.build.outputs.version }}
+        body_path: release-notes.md
+        files: |
+          release-package/*
+        draft: false
+        prerelease: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        generate_release_notes: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
