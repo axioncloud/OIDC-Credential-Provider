@@ -4,11 +4,45 @@ param(
     [string]$Platform = "x64", 
     [switch]$Clean = $false,
     [switch]$BuildInstaller = $false,
-    [switch]$AutoInstallDependencies = $false
+    [switch]$AutoInstallDependencies = $false,
+    [switch]$IncrementVersion = $false,
+    [switch]$TagRelease = $false
 )
 
 Write-Host "OIDC Credential Provider - Build System" -ForegroundColor Green
 Write-Host "================================================" -ForegroundColor Green
+
+# Handle version increment if requested
+if ($IncrementVersion) {
+    Write-Host "Incrementing build version..." -ForegroundColor Cyan
+    $versionScript = Join-Path $PSScriptRoot "version.ps1"
+    if (Test-Path $versionScript) {
+        & $versionScript -Action increment -Component build
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "ERROR Version increment failed!" -ForegroundColor Red
+            exit 1
+        }
+    } else {
+ Write-Host "Build completed successfully!" -ForegroundColor Green
+
+# Handle git tagging if requested
+if ($TagRelease) {
+    Write-Host "Creating git release tag..." -ForegroundColor Cyan
+    $versionScript = Join-Path $PSScriptRoot "version.ps1"
+    if (Test-Path $versionScript) {
+        & $versionScript -Action tag
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release tagged successfully!" -ForegroundColor Green
+        } else {
+            Write-Host "WARNING Release tagging failed" -ForegroundColor Yellow
+        }
+    } else {
+        Write-Host "WARNING version.ps1 not found, skipping release tagging" -ForegroundColor Yellow
+    }
+}      Write-Host "WARNING version.ps1 not found, skipping version increment" -ForegroundColor Yellow
+    }
+    Write-Host ""
+}
 
 # Check for project configuration file
 $vsconfigPath = Join-Path $PSScriptRoot "OIDCCredentialProvider.vsconfig"
