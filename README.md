@@ -10,8 +10,6 @@ A Windows Credential Provider that enables OIDC (OpenID Connect) authentication 
 
 ## Features
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
-
 - **OIDC Integration**: Seamless integration with OpenID Connect identity providers
 - **Customizable Branding**: Configure display name and icon via Windows Registry
 - **Enterprise Compliance**: Built-in compliance features for government and enterprise environments
@@ -20,8 +18,6 @@ A Windows Credential Provider that enables OIDC (OpenID Connect) authentication 
 - **Fast Authentication**: Efficient authentication flow with minimal user interaction
 
 ## System Requirements
-
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 - **Operating System**: Windows 10 (version 1903 or later) or Windows 11
 - **Architecture**: x64 (64-bit)
@@ -33,22 +29,14 @@ A Windows Credential Provider that enables OIDC (OpenID Connect) authentication 
 
 ## Quick Start
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
-
 ### 1. Automatic Setup (Recommended)
-
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ```PowerShell
 # Clone the repository
-
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 git clone https://github.com/your-org/oidc-credential-provider.git
 cd oidc-credential-provider
 
 # Build with automatic dependency installation
-
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 .\build.ps1 -BuildInstaller -AutoInstallDependencies
 ```
 
@@ -61,34 +49,22 @@ This will automatically:
 
 ### 2. Manual Build
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
-
 ```PowerShell
 # Build the credential provider only
-
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 .\build.ps1
 
 # Or build with installer (requires .NET SDK and WiX)
-
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 .\build.ps1 -BuildInstaller
 ```
 
 ### 2. Install (Run as Administrator)
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
-
 ```PowerShell
 # Install the credential provider
-
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 .\Register-OIDC.ps1
 ```
 
 ### 3. Configure (Optional)
-
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 Customize the display name and icon by editing the Windows Registry:
 
@@ -100,21 +76,13 @@ Location: HKEY_LOCAL_MACHINE\SOFTWARE\OIDCCredentialProvider\Configuration
 
 ### 4. Test
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
-
 Lock your screen (`Win + L`) to see the OIDC Credential Provider in action!
 
 ## Building from Source
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
-
 ### Prerequisites
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
-
 #### Option 1: Visual Studio 2022 (Recommended)
-
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 1. **Install Visual Studio 2022**:
    - Download [Visual Studio 2022 Community](https://visualstudio.microsoft.com/vs/community/) (free)
@@ -130,25 +98,19 @@ Lock your screen (`Win + L`) to see the OIDC Credential Provider in action!
 2. **Verify Installation**:
    ```powershell
    # Check Visual Studio installation
-
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
    where msbuild
    where cl
    
    # Should show paths like:
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
    # C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
    # C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.xx.xxxxx\bin\Hostx64\x64\cl.exe
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
    ```
 
 #### Option 2: Build Tools Only (Minimal Installation)
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 1. **Install Visual Studio 2022 Build Tools**:
    - Download [Build Tools for Visual Studio 2022](https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022)
@@ -166,41 +128,34 @@ Lock your screen (`Win + L`) to see the OIDC Credential Provider in action!
 
 #### Development Environment Verification
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 Before building, verify your environment is properly configured:
 
 ```powershell
 # Test 1: Check MSBuild availability
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 msbuild -version
 
 # Test 2: Check Windows SDK
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 dir "C:\Program Files (x86)\Windows Kits\10\Include\" | Select-Object Name
 
 # Test 3: Check .NET Framework targeting packs
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 dir "C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\"
 
 # Test 4: Check Visual Studio installation (if using full VS)
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 where devenv
 
 # Test 5: Test C++ compiler
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 where cl
 cl /? 2>$null; if ($LASTEXITCODE -eq 0) { "✓ MSVC Available" } else { "✗ MSVC Not Found" }
 ```
 
 #### Required Components Summary
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 | Component | Purpose | Installation Method |
 |-----------|---------|-------------------|
@@ -212,71 +167,57 @@ cl /? 2>$null; if ($LASTEXITCODE -eq 0) { "✓ MSVC Available" } else { "✗ MSV
 
 ### Build Steps
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 #### Step 1: Open Developer Environment
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 **Option A: Using Visual Studio 2022**
 ```powershell
 # Open Developer PowerShell from Start Menu:
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 # Start → Visual Studio 2022 → Developer PowerShell for VS 2022
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 # OR launch from within VS: Tools → Command Line → Developer PowerShell
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 ```
 
 **Option B: Using Build Tools Only**
 ```powershell
 # Open Developer Command Prompt for VS 2022 from Start Menu
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 # OR initialize manually in PowerShell:
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 & "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat"
 ```
 
 #### Step 2: Navigate and Build
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ```powershell
 # Navigate to project directory
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 cd "C:\path\to\your\OIDC Credential Provider"
 
 # Verify environment (optional but recommended)
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 msbuild -version
 where cl
 
 # Clean previous builds (optional)
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 Remove-Item -Recurse -Force build -ErrorAction SilentlyContinue
 
 # Build the project
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 .\build_simple_oidc.bat
 ```
 
 #### Step 3: Verify Build Success
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ```powershell
 # Check if DLL was created successfully
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 if (Test-Path "build\OIDCCredentialProvider.dll") {
     Write-Host "✓ Build successful! DLL created." -ForegroundColor Green
     Get-Item "build\OIDCCredentialProvider.dll" | Select-Object Name, Length, LastWriteTime
@@ -287,39 +228,32 @@ if (Test-Path "build\OIDCCredentialProvider.dll") {
 
 #### Troubleshooting Build Issues
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 **Common Error: "MSBuild not found"**
 ```powershell
 # Solution: Ensure Visual Studio Developer environment is active
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 where msbuild
 # If not found, run VsDevCmd.bat (see Step 1, Option B)
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 ```
 
 **Common Error: "Windows SDK not found"**
 ```powershell
 # Check SDK installation
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 dir "C:\Program Files (x86)\Windows Kits\10\Include\"
 # If empty, reinstall Windows SDK through Visual Studio Installer
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 ```
 
 **Common Error: "cl.exe not found"**
 ```powershell
 # Verify MSVC compiler installation
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 where cl
 # If not found, install "MSVC v143 build tools" through VS Installer
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 ```
 
 The build script will:
@@ -330,38 +264,30 @@ The build script will:
 
 ### Build Output
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ```
 build/
 ├── OIDCCredentialProvider.dll    # Main credential provider DLL
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 ├── OIDCCredentialProvider.lib    # Import library
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 ├── OIDCCredentialProvider.exp    # Export file
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 └── *.obj                         # Object files
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 ```
 
 ## Installation
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ### Automatic Installation (Recommended)
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 Run the provided PowerShell script as Administrator:
 
 ```PowerShell
 # Right-click PowerShell → "Run as Administrator"
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 .\Register-OIDC.ps1
 ```
 
@@ -373,7 +299,6 @@ This script will:
 
 ### Manual Installation
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 1. **Register the DLL**:
    ```cmd
@@ -389,11 +314,9 @@ This script will:
 
 ## Configuration
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ### JSON Configuration File
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 The credential provider now uses a JSON configuration file (`settings.json`) located in the `resources` folder for comprehensive configuration management. This configuration system uses a lightweight native C++ JSON parser with no external dependencies.
 
@@ -401,7 +324,6 @@ The credential provider now uses a JSON configuration file (`settings.json`) loc
 
 #### Configuration Sections
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 The JSON configuration file contains the following main sections:
 
@@ -419,7 +341,6 @@ The JSON configuration file contains the following main sections:
 
 #### Example JSON Configuration
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ```json
 {
@@ -441,7 +362,6 @@ The JSON configuration file contains the following main sections:
 
 ### Registry Settings (Legacy)
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 The credential provider also supports legacy registry-based configuration:
 
@@ -452,7 +372,6 @@ The credential provider also supports legacy registry-based configuration:
 
 ### Registry Location
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ```
 HKEY_LOCAL_MACHINE\SOFTWARE\OIDCCredentialProvider\Configuration
@@ -460,27 +379,22 @@ HKEY_LOCAL_MACHINE\SOFTWARE\OIDCCredentialProvider\Configuration
 
 ### Example Configuration
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ```PowerShell
 # Set custom display name
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 Set-ItemProperty -Path "HKLM:\SOFTWARE\OIDCCredentialProvider\Configuration" -Name "DisplayName" -Value "MyCompany SSO"
 
 # Set custom icon
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 Set-ItemProperty -Path "HKLM:\SOFTWARE\OIDCCredentialProvider\Configuration" -Name "IconPath" -Value "C:\Company\Icons\logo.ico"
 ```
 
 ## OIDC Provider Configuration
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ### Supported OIDC Flows
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 - Authorization Code Flow with PKCE
 - Implicit Flow (not recommended for production)
@@ -488,7 +402,6 @@ Set-ItemProperty -Path "HKLM:\SOFTWARE\OIDCCredentialProvider\Configuration" -Na
 
 ### Required OIDC Endpoints
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 Your OIDC provider must support:
 - Authorization endpoint
@@ -498,7 +411,6 @@ Your OIDC provider must support:
 
 ### Configuration Parameters
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 The credential provider can be configured for your OIDC provider by modifying the source code:
 
@@ -511,11 +423,9 @@ const wchar_t* REDIRECT_URI = L"https://localhost:8080/callback";
 
 ## Uninstallation
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ### Automatic Uninstallation
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 Run the uninstall script as Administrator:
 
@@ -525,7 +435,6 @@ Run the uninstall script as Administrator:
 
 ### Manual Uninstallation
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 1. **Unregister the DLL**:
    ```cmd
@@ -539,11 +448,9 @@ Run the uninstall script as Administrator:
 
 ## Troubleshooting
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ### Credential Provider Not Appearing
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 1. **Check Registration**: Verify the DLL is registered
    ```cmd
@@ -558,7 +465,6 @@ Run the uninstall script as Administrator:
 
 ### Authentication Failures
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 1. **Check OIDC Configuration**: Verify your OIDC provider settings
 2. **Check Network Connectivity**: Ensure the system can reach your OIDC provider
@@ -566,7 +472,6 @@ Run the uninstall script as Administrator:
 
 ### Build Errors
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 1. **LLVM Not Found**: Ensure LLVM 21.1.0+ is installed and in PATH
 2. **Windows SDK Missing**: Install Windows SDK 10.0.19041.0 or later
@@ -574,44 +479,34 @@ Run the uninstall script as Administrator:
 
 ## Development
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ### Project Structure
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ```
 ├── src/
 │   ├── OIDCCredentialProvider.cpp    # Main credential provider
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 │   ├── OIDCCredentialProvider.h
 │   ├── OIDCCredential.cpp            # Individual credential
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 │   ├── OIDCCredential.h
 │   ├── OIDCAuthentication.cpp        # OIDC authentication logic
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 │   ├── OIDCAuthentication.h
 │   └── ...
 ├── build_simple_oidc.bat            # Build script
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 ├── Register-OIDC.ps1                # Installation script
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 ├── Unregister-OIDC.ps1              # Uninstallation script
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 └── README.md                        # This file
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 ```
 
 ### Key Components
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 - **OIDCCredentialProvider**: Main COM object implementing `ICredentialProvider`
 - **OIDCCredential**: Individual credential implementing `ICredentialProviderCredential`
@@ -620,7 +515,6 @@ Run the uninstall script as Administrator:
 
 ### Adding Features
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 1. Modify the appropriate source files
 2. Update the build configuration if needed
@@ -629,7 +523,6 @@ Run the uninstall script as Administrator:
 
 ## Security Considerations
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 - 🔐 **Credential Storage**: Client secrets are encrypted using Windows DPAPI
 - 🛡️ **Network Security**: All OIDC communication uses HTTPS
@@ -639,7 +532,6 @@ Run the uninstall script as Administrator:
 
 ## Contributing
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
@@ -649,7 +541,6 @@ Run the uninstall script as Administrator:
 
 ### Development Guidelines
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 - Follow Microsoft COM coding standards
 - Ensure all strings are Unicode (WCHAR/LPWSTR)
@@ -658,13 +549,11 @@ Run the uninstall script as Administrator:
 
 ## License
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## Support
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 - 📖 **Documentation**: See this README and inline code comments
 - 🐛 **Bug Reports**: Open an issue on GitHub
@@ -673,11 +562,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Changelog
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 ### Version 2.0.0 (Current)
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 - ✨ Renamed from OIDC to OIDC Credential Provider
 - ✨ Added configurable display name and icon
 - ✨ Updated to LLVM 21.1.0 toolchain
@@ -687,14 +574,12 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ### Version 1.0.0
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 - 🎉 Initial release as OIDC Credential Provider
 - 🔐 Basic OIDC authentication support
 - 🛡️ NIST 800-171 compliance features
 
 ## Acknowledgments
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 - Microsoft Windows SDK team for credential provider APIs
 - LLVM project for the modern C++ toolchain
@@ -712,7 +597,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ### 3. Authentication Configuration
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 1. Go to Authentication section
 2. Configure the following:
@@ -722,7 +606,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ### 4. Conditional Access Policies
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 Create conditional access policies to enforce MFA:
 
@@ -735,6 +618,5 @@ Create conditional access policies to enforce MFA:
 
 ### 5. Windows Hello for Business Configuration
 
-[![Version](https://img.shields.io/badge/version-0.1.0-red)]
 
 
