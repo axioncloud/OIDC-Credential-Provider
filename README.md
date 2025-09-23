@@ -33,7 +33,7 @@ A Windows Credential Provider that enables OIDC (OpenID Connect) authentication 
 
 ```PowerShell
 # Clone the repository
-git clone https://github.com/your-org/oidc-credential-provider.git
+git clone https://github.com/axioncloud/oidc-credential-provider.git
 cd oidc-credential-provider
 
 # Build with automatic dependency installation

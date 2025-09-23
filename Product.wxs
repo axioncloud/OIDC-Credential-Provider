@@ -4,7 +4,7 @@
            Language="1033" 
            Version="0.1.0" 
            Manufacturer="AXIONCLOUD" 
-           UpgradeCode="12345678-1234-1234-1234-123456789012">
+           UpgradeCode="e9d98391-7dc2-478d-a155-dfe87ab18d65">
     
     <SummaryInformation Description="OIDC Credential Provider for Windows Login"
                         Comments="Enterprise-grade OIDC authentication for Windows credential provider"
@@ -15,8 +15,8 @@
 
     <!-- Custom properties -->
     <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
-    <Property Id="ARPHELPLINK" Value="https://github.com/your-org/oidc-credential-provider" />
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/your-org/oidc-credential-provider" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/axioncloud/oidc-credential-provider" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/axioncloud/oidc-credential-provider" />
     <Property Id="ARPNOMODIFY" Value="1" />
 
     <!-- Feature definitions -->
